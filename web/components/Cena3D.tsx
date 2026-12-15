@@ -18,6 +18,7 @@ export type Botao = {
 const FONTE = '"Bricolage Grotesque", system-ui, sans-serif';
 const TAMANHO_CAIXA = 2.6;
 const ESPESSURA_CAIXA = 0.95;
+const ESCALA_AREA_RENDER = 1.2;
 
 function criarRotulo(botao: Botao) {
   const canvas = document.createElement("canvas");
@@ -195,7 +196,12 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
       const w = el.clientWidth;
       const h = el.clientHeight;
       if (!w || !h) return;
-      renderer.setSize(w, h);
+      const margemX = (w * (ESCALA_AREA_RENDER - 1)) / 2;
+      const margemY = (h * (ESCALA_AREA_RENDER - 1)) / 2;
+      renderer.setSize(w * ESCALA_AREA_RENDER, h * ESCALA_AREA_RENDER);
+      dom.style.position = "absolute";
+      dom.style.left = `${-margemX}px`;
+      dom.style.top = `${-margemY}px`;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
 
@@ -221,8 +227,8 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
         largura / (meia * camera.aspect),
         altura / meia,
       );
-      const distancia = distanciaBase * 1.08 + 0.09;
-      cameraBase.set(0, 1.04, distancia);
+      const distancia = (distanciaBase * 1.08 + 0.09) * ESCALA_AREA_RENDER;
+      cameraBase.set(0, 1.04 * ESCALA_AREA_RENDER, distancia);
       cameraDistance = cameraBase.length();
       cameraElevation = Math.atan2(cameraBase.y, cameraBase.z);
       camera.position.copy(cameraBase);
@@ -400,9 +406,9 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
           <div
             ref={caixa}
             aria-hidden
-            className="h-[495px] w-full md:h-[495px]"
+            className="relative h-[495px] w-full overflow-visible md:h-[495px]"
           />
-          <p className="mt-1 text-center text-xs text-ink/55">
+          <p className="mt-14 text-center text-xs text-ink/55">
             Arraste para mover a câmera · use a roda do mouse para aproximar
           </p>
         </>
