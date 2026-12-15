@@ -1,12 +1,12 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 @theme {
   --font-sans: var(--font-bricolage), system-ui, sans-serif;
   --color-ink: #e7edf8;
-  --color-paper: #090c16;
+  --color-paper: #05070d;
   --color-cobalt: #91aaff;
   --color-cobalt-hover: #b6c5ff;
-  --color-surface: #101727;
+  --color-surface: #0b1120;
 }
 
 html {
@@ -18,7 +18,7 @@ body {
   background:
     radial-gradient(ellipse at 14% 0%, rgb(63 75 144 / 12%), transparent 48%),
     radial-gradient(ellipse at 100% 8%, rgb(20 100 96 / 9%), transparent 40%),
-    linear-gradient(112deg, #12182c 0%, #0b111b 48%, #071319 100%),
+    linear-gradient(112deg, #0b1020 0%, #070b12 48%, #050b0e 100%),
     var(--color-paper);
   background-attachment: fixed;
   color: var(--color-ink);
@@ -29,9 +29,14 @@ body {
   color: var(--color-ink);
 }
 
+:focus-visible {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 3px;
+}
+
 @layer components {
   .input {
-    @apply w-full rounded-md border border-ink/20 bg-surface px-3 py-2 text-ink outline-none focus-visible:ring-2 focus-visible:ring-cobalt;
+    @apply w-full rounded-md border border-ink/20 bg-surface px-3 py-2 text-ink outline-none transition-colors focus-visible:border-cobalt;
   }
 
   .input::placeholder {
@@ -46,6 +51,7 @@ body {
   .btn {
     @apply cursor-pointer rounded-md bg-cobalt px-4 py-2 font-semibold text-paper transition-colors hover:bg-cobalt-hover disabled:cursor-not-allowed disabled:opacity-60;
   }
+
   .rich-editor .tiptap,
   .blog-content {
     @apply leading-8 text-ink/90;
@@ -107,5 +113,4 @@ body {
   .blog-content pre {
     @apply overflow-x-auto rounded-lg bg-surface p-4 text-sm;
   }
-
 }

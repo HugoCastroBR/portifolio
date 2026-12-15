@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 export type Botao = {
   href: string;
@@ -16,13 +16,13 @@ export type Botao = {
 };
 
 const FONTE = '"Bricolage Grotesque", system-ui, sans-serif';
-const TAMANHO_CAIXA = 6;
-const ESPESSURA_CAIXA = 2.2;
+const TAMANHO_CAIXA = 2.6;
+const ESPESSURA_CAIXA = 0.95;
 
 function criarRotulo(botao: Botao) {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = canvas.height = 768;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
   const textura = new THREE.CanvasTexture(canvas);
@@ -44,16 +44,16 @@ function criarRotulo(botao: Botao) {
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.fillStyle = botao.texto;
-    ctx.textAlign = 'left';
+    ctx.textAlign = "left";
     ctx.font = `700 42px ${FONTE}`;
     ctx.fillText(botao.n, 74, 96);
-    ctx.font = '800 84px ' + FONTE;
+    ctx.font = "800 84px " + FONTE;
     ctx.fillText(botao.titulo, 58, 600, 650);
     ctx.font = `400 42px ${FONTE}`;
     ctx.fillText(botao.sub, 60, 666, 640);
-    ctx.textAlign = 'right';
+    ctx.textAlign = "right";
     ctx.font = `600 104px ${FONTE}`;
-    ctx.fillText('→', 704, 118);
+    ctx.fillText("→", 704, 118);
     textura.needsUpdate = true;
   };
 
@@ -80,18 +80,29 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
     }
 
     const dom = renderer.domElement;
-    const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduzir = matchMedia("(prefers-reduced-motion: reduce)").matches;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
-    dom.style.touchAction = 'pan-y';
+    dom.style.touchAction = "pan-y";
     el.appendChild(dom);
 
     const cena = new THREE.Scene();
     const fov = 35;
     const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 100);
+    const cameraBase = new THREE.Vector3();
+    const cameraTarget = new THREE.Vector3();
+    const cameraLookTarget = new THREE.Vector3();
+    let cameraDistance = 0;
+    let cameraAzimuth = 0;
+    let cameraElevation = 0;
+    let arrastando = false;
+    let arrastou = false;
+    let ultimoX = 0;
+    let ultimoY = 0;
+    let ignorarCliqueAte = 0;
 
     cena.add(new THREE.HemisphereLight(0xc8d4ff, 0x080c16, 1.7));
     const luzPrincipal = new THREE.DirectionalLight(0xe4eaff, 2.8);
@@ -121,6 +132,28 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
     matGrade.transparent = true;
     matGrade.opacity = 0.2;
     cena.add(chao, grade);
+
+    const particulas = new Float32Array(150 * 3);
+    for (let i = 0; i < particulas.length; i += 3) {
+      particulas[i] = (Math.random() - 0.5) * 38;
+      particulas[i + 1] = (Math.random() - 0.35) * 18;
+      particulas[i + 2] = -4 - Math.random() * 18;
+    }
+    const particulasGeo = new THREE.BufferGeometry();
+    particulasGeo.setAttribute(
+      "position",
+      new THREE.BufferAttribute(particulas, 3),
+    );
+    const particulasMat = new THREE.PointsMaterial({
+      color: 0xa9b8ff,
+      size: 0.055,
+      transparent: true,
+      opacity: 0.68,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const poeira = new THREE.Points(particulasGeo, particulasMat);
+    cena.add(poeira);
 
     const geo = new RoundedBoxGeometry(
       TAMANHO_CAIXA,
@@ -166,32 +199,33 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
 
-      const cols = Math.min(botoes.length, 2);
+      const cols = botoes.length;
       const linhas = Math.ceil(botoes.length / cols);
-      const passo = TAMANHO_CAIXA + 0.7;
+      const passo = TAMANHO_CAIXA + 0.3;
       blocos.forEach((grupo, i) => {
         grupo.userData.x = ((i % cols) - (cols - 1) / 2) * passo;
         grupo.userData.y =
-          ((linhas - 1) / 2 - Math.floor(i / cols)) * passo +
-          (i % 2 ? -0.3 : 0);
+          ((linhas - 1) / 2 - Math.floor(i / cols)) * passo;
       });
       const chaoY =
         ((linhas - 1) / 2 - (linhas - 1)) * passo -
         TAMANHO_CAIXA / 2 -
-        0.8;
+        0.35;
       chao.position.y = chaoY;
       grade.position.y = chaoY + 0.002;
 
       const meia = Math.tan(THREE.MathUtils.degToRad(fov / 2));
-      const largura = (cols * passo) / 2 + 0.4;
-      const altura = (linhas * passo) / 2 + 1;
+      const largura = (cols * passo) / 2 + 0.17;
+      const altura = (linhas * passo) / 2 + 0.43;
       const distanciaBase = Math.max(
         largura / (meia * camera.aspect),
         altura / meia,
       );
-      const distancia =
-        distanciaBase * (camera.aspect < 1 ? 1.02 : 0.9) + 0.2;
-      camera.position.set(0, 2.4, distancia);
+      const distancia = distanciaBase * 1.08 + 0.09;
+      cameraBase.set(0, 1.04, distancia);
+      cameraDistance = cameraBase.length();
+      cameraElevation = Math.atan2(cameraBase.y, cameraBase.z);
+      camera.position.copy(cameraBase);
       camera.lookAt(0, 0, 0);
     };
 
@@ -201,6 +235,7 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
 
     const ray = new THREE.Raycaster();
     const ponteiro = new THREE.Vector2(9, 9);
+    const parallax = new THREE.Vector2();
     const achar = () => {
       ray.setFromCamera(ponteiro, camera);
       const hit = ray.intersectObjects(blocos, true)[0];
@@ -210,22 +245,71 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
       }
       return objeto as THREE.Group | null;
     };
+    const sair = () => {
+      ponteiro.set(9, 9);
+      parallax.set(0, 0);
+    };
     const mover = (event: PointerEvent) => {
+      if (arrastando) {
+        const deltaX = event.clientX - ultimoX;
+        const deltaY = event.clientY - ultimoY;
+        if (Math.abs(deltaX) + Math.abs(deltaY) > 2) arrastou = true;
+        cameraAzimuth -= deltaX * 0.006;
+        cameraElevation = THREE.MathUtils.clamp(
+          cameraElevation + deltaY * 0.004,
+          -0.12,
+          0.7,
+        );
+        ultimoX = event.clientX;
+        ultimoY = event.clientY;
+      }
+
       const rect = dom.getBoundingClientRect();
       ponteiro.set(
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
         -((event.clientY - rect.top) / rect.height) * 2 + 1,
       );
+      parallax.copy(ponteiro);
     };
-    const sair = () => ponteiro.set(9, 9);
+    const iniciarArraste = (event: PointerEvent) => {
+      if (event.button !== 0) return;
+      arrastando = true;
+      arrastou = false;
+      ultimoX = event.clientX;
+      ultimoY = event.clientY;
+      dom.setPointerCapture(event.pointerId);
+      mover(event);
+    };
+    const terminarArraste = (event: PointerEvent) => {
+      if (!arrastando) return;
+      arrastando = false;
+      if (arrastou) ignorarCliqueAte = performance.now() + 200;
+      if (dom.hasPointerCapture(event.pointerId)) {
+        dom.releasePointerCapture(event.pointerId);
+      }
+      if (event.type === "pointercancel") sair();
+    };
+    const zoom = (event: WheelEvent) => {
+      event.preventDefault();
+      const base = cameraBase.length();
+      cameraDistance = THREE.MathUtils.clamp(
+        cameraDistance * Math.exp(event.deltaY * 0.001),
+        base * 0.72,
+        base * 1.4,
+      );
+    };
     const clicar = () => {
+      if (performance.now() < ignorarCliqueAte) return;
       const grupo = achar();
       if (grupo) router.push(grupo.userData.href);
     };
-    dom.addEventListener('pointermove', mover);
-    dom.addEventListener('pointerdown', mover);
-    dom.addEventListener('pointerleave', sair);
-    dom.addEventListener('click', clicar);
+    dom.addEventListener("pointermove", mover);
+    dom.addEventListener("pointerdown", iniciarArraste);
+    dom.addEventListener("pointerup", terminarArraste);
+    dom.addEventListener("pointercancel", terminarArraste);
+    dom.addEventListener("pointerleave", sair);
+    dom.addEventListener("wheel", zoom, { passive: false });
+    dom.addEventListener("click", clicar);
 
     const inicio = performance.now();
     let raf = 0;
@@ -233,16 +317,35 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
       raf = requestAnimationFrame(animar);
       const tempo = (performance.now() - inicio) / 1000;
       const sob = achar();
-      dom.style.cursor = sob ? 'pointer' : 'default';
+      const movimentoCamera = reduzir ? 0 : 1;
+      const deriva = reduzir ? 0 : Math.sin(tempo * 0.22) * 0.025;
+      const parallaxX = parallax.x * movimentoCamera;
+      const parallaxY = parallax.y * movimentoCamera;
+      cameraTarget.set(
+        cameraDistance *
+          Math.sin(cameraAzimuth + deriva) *
+          Math.cos(cameraElevation) +
+          parallaxX * 0.85,
+        cameraDistance * Math.sin(cameraElevation) - parallaxY * 0.45,
+        cameraDistance *
+          Math.cos(cameraAzimuth + deriva) *
+          Math.cos(cameraElevation),
+      );
+      camera.position.lerp(cameraTarget, reduzir ? 1 : 0.045);
+      cameraLookTarget.set(parallaxX * 0.16, -parallaxY * 0.1, 0);
+      camera.lookAt(cameraLookTarget);
+      poeira.rotation.y = reduzir ? 0 : tempo * 0.012;
+      poeira.rotation.x = reduzir ? 0 : Math.sin(tempo * 0.1) * 0.02;
+      dom.style.cursor = arrastando ? "grabbing" : sob ? "pointer" : "grab";
       blocos.forEach((grupo, i) => {
         const dados = grupo.userData;
         const quente = grupo === sob;
         dados.hover += ((quente ? 1 : 0) - dados.hover) * 0.12;
-        const flutua = reduzir ? 0 : Math.sin(tempo * 0.9 + i * 1.3) * 0.1;
+        const flutua = reduzir ? 0 : Math.sin(tempo * 0.9 + i * 1.3) * 0.043;
         grupo.position.set(
           dados.x,
-          dados.y + flutua + dados.hover * 0.25,
-          dados.hover * 0.7,
+          dados.y + flutua + dados.hover * 0.104,
+          dados.hover * 0.3,
         );
         grupo.scale.setScalar(1 + dados.hover * 0.06);
         grupo.rotation.x +=
@@ -261,10 +364,13 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
     return () => {
       cancelAnimationFrame(raf);
       obs.disconnect();
-      dom.removeEventListener('pointermove', mover);
-      dom.removeEventListener('pointerdown', mover);
-      dom.removeEventListener('pointerleave', sair);
-      dom.removeEventListener('click', clicar);
+      dom.removeEventListener("pointermove", mover);
+      dom.removeEventListener("pointerdown", iniciarArraste);
+      dom.removeEventListener("pointerup", terminarArraste);
+      dom.removeEventListener("pointercancel", terminarArraste);
+      dom.removeEventListener("pointerleave", sair);
+      dom.removeEventListener("wheel", zoom);
+      dom.removeEventListener("click", clicar);
       blocos.forEach((grupo) =>
         grupo.traverse((objeto) => {
           if (objeto instanceof THREE.Mesh) {
@@ -276,6 +382,8 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
       );
       geo.dispose();
       plano.dispose();
+      particulasGeo.dispose();
+      particulasMat.dispose();
       chao.geometry.dispose();
       (chao.material as THREE.Material).dispose();
       grade.geometry.dispose();
@@ -288,14 +396,23 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
   return (
     <>
       {!semWebGL && (
-        <div ref={caixa} aria-hidden className="h-[1120px] w-full md:h-[1120px]" />
+        <>
+          <div
+            ref={caixa}
+            aria-hidden
+            className="h-[495px] w-full md:h-[495px]"
+          />
+          <p className="mt-1 text-center text-xs text-ink/55">
+            Arraste para mover a câmera · use a roda do mouse para aproximar
+          </p>
+        </>
       )}
       <nav
         aria-label="Páginas do portfólio"
         className={
           semWebGL
-            ? 'flex flex-wrap gap-4 py-8'
-            : 'sr-only focus-within:not-sr-only focus-within:flex focus-within:gap-4 focus-within:py-4'
+            ? "flex flex-wrap gap-4 py-8"
+            : "sr-only focus-within:not-sr-only focus-within:flex focus-within:gap-4 focus-within:py-4"
         }
       >
         {botoes.map((botao) => (

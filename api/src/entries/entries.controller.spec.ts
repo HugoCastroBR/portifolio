@@ -42,6 +42,15 @@ describe('PublicController.byCategory', () => {
     });
   });
 
+  it('accepts the orderBy alias and case-insensitive category and direction', async () => {
+    await controller.byCategory('PROJECT', undefined, 'ASC', 'org');
+
+    expect(findMany).toHaveBeenCalledWith({
+      where: { type: 'PROJECT', published: true },
+      orderBy: [{ org: 'asc' }, { createdAt: 'desc' }, { id: 'asc' }],
+    });
+  });
+
   it.each([
     ['unknown', 'title', 'asc'],
     ['other', 'title', 'asc'],
