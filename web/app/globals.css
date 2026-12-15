@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: var(--font-bricolage), system-ui, sans-serif;
+  --color-ink: #14213d;
+  --color-paper: #f3f5f9;
+  --color-cobalt: #2f4bff;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-md border border-ink/25 bg-white px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-cobalt;
+  }
+
+  .btn {
+    @apply cursor-pointer rounded-md bg-cobalt px-4 py-2 font-semibold text-white hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60;
+  }
+}

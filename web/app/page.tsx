@@ -1,0 +1,76 @@
+import Cena3D, { type Botao } from '@/components/Cena3D';
+import { API } from '@/lib/api';
+
+const BOTOES: Botao[] = [
+  {
+    href: '/portfolio#experiencia',
+    n: '01',
+    titulo: 'Experiência',
+    sub: 'Onde já trabalhei',
+    cor: '#2f4bff',
+    texto: '#ffffff',
+  },
+  {
+    href: '/portfolio#projetos',
+    n: '02',
+    titulo: 'Projetos',
+    sub: 'O que já construí',
+    cor: '#ffb703',
+    texto: '#14213d',
+  },
+  {
+    href: '/portfolio#cursos',
+    n: '03',
+    titulo: 'Cursos',
+    sub: 'O que estudei',
+    cor: '#5eead4',
+    texto: '#14213d',
+  },
+  {
+    href: '/admin',
+    n: '04',
+    titulo: 'Painel',
+    sub: 'Gerenciar o conteúdo',
+    cor: '#14213d',
+    texto: '#ffffff',
+  },
+];
+
+async function getOwner(): Promise<{ owner: string | null; apiError: boolean }> {
+  try {
+    const res = await fetch(`${API}/public`, { cache: 'no-store' });
+    if (!res.ok) return { owner: null, apiError: true };
+    const data = (await res.json()) as { owner: string | null };
+    return { owner: data.owner, apiError: false };
+  } catch {
+    return { owner: null, apiError: true };
+  }
+}
+
+export default async function Home() {
+  const { owner, apiError } = await getOwner();
+
+  return (
+    <>
+      {apiError && (
+        <p role="alert" className="mt-4 text-sm text-red-700">
+          Não consegui carregar os dados do portfólio. Confira se a API está
+          rodando em {API}.
+        </p>
+      )}
+      <p className="mt-6 text-sm uppercase tracking-widest text-ink/70">
+        Portfólio
+      </p>
+      <h1 className="mt-1 text-6xl font-extrabold tracking-tight sm:text-8xl">
+        {owner ?? 'Seu nome'}
+      </h1>
+      <p className="mt-2 max-w-lg text-xl">
+        Experiências, projetos e cursos reunidos em um só lugar. Escolha por
+        onde começar.
+      </p>
+      <div className="mt-6">
+        <Cena3D botoes={BOTOES} />
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// role: ADMIN, EDITOR ou USER
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("USER")
+  createdAt DateTime @default(now())
+}
+
+// type: EXPERIENCE, PROJECT, COURSE ou OTHER
+model Entry {
+  id          String   @id @default(cuid())
+  type        String
+  title       String
+  org         String?
+  description String?
+  url         String?
+  tags        String   @default("")
+  startDate   String?
+  endDate     String?
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
