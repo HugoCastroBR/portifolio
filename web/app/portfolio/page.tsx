@@ -32,7 +32,7 @@ export default async function Portfolio() {
   return (
     <>
       <h1 className="py-12 text-5xl font-extrabold tracking-tight sm:text-7xl">
-        {owner ?? 'Seu nome'}
+        {owner ?? 'Hugo Castro'}
       </h1>
       <div className="border-b-2 border-ink">
         {SECOES.map(([tipo, id, titulo]) => {

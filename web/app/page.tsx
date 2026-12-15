@@ -62,7 +62,7 @@ export default async function Home() {
         Portfólio
       </p>
       <h1 className="mt-1 text-6xl font-extrabold tracking-tight sm:text-8xl">
-        {owner ?? 'Seu nome'}
+        {owner ?? 'Hugo Castro'}
       </h1>
       <p className="mt-2 max-w-lg text-xl">
         Experiências, projetos e cursos reunidos em um só lugar. Escolha por
