@@ -5,13 +5,30 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
+  const jwtSecret = process.env.JWT_SECRET;
+  if (!jwtSecret) {
+    throw new Error('JWT_SECRET must be set before starting the API.');
+  }
+
+  const allowedOrigins = (process.env.WEB_ORIGINS ?? 'http://localhost:3000')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  if (allowedOrigins.length === 0) {
+    throw new Error('WEB_ORIGINS must contain at least one allowed origin.');
+  }
+
+  const port = Number(process.env.PORT ?? 3001);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('PORT must be a valid TCP port.');
+  }
+
   const app = await NestFactory.create(AppModule);
-  // Libera o site (porta 3000) para conversar com a API
-  app.enableCors({ origin: 'http://localhost:3000' });
+  app.enableCors({ origin: allowedOrigins });
   // Rejeita dados inválidos e descarta campos que não existem no DTO
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
 
-  // Swagger: documentação interativa em http://localhost:3001/docs
+  // Swagger: documentação interativa em http://localhost:<porta>/docs
   const config = new DocumentBuilder()
     .setTitle('API do Portfólio')
     .setDescription(
@@ -25,6 +42,6 @@ async function bootstrap() {
     swaggerOptions: { persistAuthorization: true },
   });
 
-  await app.listen(3001);
+  await app.listen(port, '0.0.0.0');
 }
-bootstrap();
+void bootstrap();
