@@ -19,7 +19,7 @@ const FONTE = '"Bricolage Grotesque", system-ui, sans-serif';
 
 function criarRotulo(botao: Botao) {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 512;
+  canvas.width = canvas.height = 768;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
@@ -27,18 +27,31 @@ function criarRotulo(botao: Botao) {
   textura.colorSpace = THREE.SRGBColorSpace;
 
   const desenhar = () => {
-    ctx.clearRect(0, 0, 512, 512);
+    ctx.clearRect(0, 0, 768, 768);
+    ctx.strokeStyle = botao.texto;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(24, 24, 720, 720, 42);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = botao.texto;
+    ctx.globalAlpha = 0.12;
+    ctx.beginPath();
+    ctx.roundRect(52, 48, 132, 72, 32);
+    ctx.fill();
+    ctx.globalAlpha = 1;
     ctx.fillStyle = botao.texto;
     ctx.textAlign = 'left';
-    ctx.font = `600 34px ${FONTE}`;
-    ctx.fillText(botao.n, 40, 70);
-    ctx.font = '800 60px ' + FONTE;
-    ctx.fillText(botao.titulo, 40, 400, 430);
-    ctx.font = `400 30px ${FONTE}`;
-    ctx.fillText(botao.sub, 40, 450, 430);
+    ctx.font = `700 42px ${FONTE}`;
+    ctx.fillText(botao.n, 74, 96);
+    ctx.font = '800 84px ' + FONTE;
+    ctx.fillText(botao.titulo, 58, 600, 650);
+    ctx.font = `400 42px ${FONTE}`;
+    ctx.fillText(botao.sub, 60, 666, 640);
     ctx.textAlign = 'right';
-    ctx.font = `600 80px ${FONTE}`;
-    ctx.fillText('→', 472, 110);
+    ctx.font = `600 104px ${FONTE}`;
+    ctx.fillText('→', 704, 118);
     textura.needsUpdate = true;
   };
 
@@ -101,15 +114,18 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
     matGrade.opacity = 0.12;
     cena.add(chao, grade);
 
-    const geo = new RoundedBoxGeometry(2.2, 2.2, 0.9, 5, 0.14);
-    const plano = new THREE.PlaneGeometry(2.2, 2.2);
+    const geo = new RoundedBoxGeometry(3, 3, 1.1, 7, 0.2);
+    const plano = new THREE.PlaneGeometry(3, 3);
     const blocos = botoes.map((botao, i) => {
       const grupo = new THREE.Group();
       const corpo = new THREE.Mesh(
         geo,
         new THREE.MeshStandardMaterial({
           color: botao.cor,
-          roughness: 0.35,
+          roughness: 0.26,
+          metalness: 0.3,
+          emissive: botao.cor,
+          emissiveIntensity: 0.16,
         }),
       );
       corpo.castShadow = true;
@@ -121,7 +137,7 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
           transparent: true,
         }),
       );
-      rotulo.position.z = 0.452;
+      rotulo.position.z = 0.552;
       grupo.add(corpo, rotulo);
       grupo.userData = { href: botao.href, i, hover: 0, x: 0, y: 0 };
       cena.add(grupo);
@@ -138,7 +154,7 @@ export default function Cena3D({ botoes }: { botoes: Botao[] }) {
 
       const cols = camera.aspect > 1.5 ? botoes.length : 2;
       const linhas = Math.ceil(botoes.length / cols);
-      const passo = 3.2;
+      const passo = 3.55;
       blocos.forEach((grupo, i) => {
         grupo.userData.x = ((i % cols) - (cols - 1) / 2) * passo;
         grupo.userData.y =
