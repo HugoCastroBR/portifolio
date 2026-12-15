@@ -3,36 +3,43 @@
 Aplicação de portfólio com frontend Next.js (`web/`) e API NestJS (`api/`).
 Os dados são armazenados em PostgreSQL via Prisma.
 
+## API pública
+
+- `GET /public`: retorna o nome do proprietário e todos os itens publicados.
+- `GET /public/:category`: retorna itens publicados de `experience`, `project`
+  ou `course`.
+- A rota por categoria aceita `orderby` (também `orderBy`) com `title`, `org`,
+  `startDate`, `endDate` ou `createdAt`, e `order` com `asc` ou `desc`.
+- A ordenação padrão é `startDate` descendente, com `createdAt` como desempate.
+
+Exemplo: `GET /public/project?orderby=title&order=asc`.
+
 ## Publicação
 
-O deploy usa Vercel para o frontend e Railway para a API e o PostgreSQL.
+O deploy usa Vercel para o frontend, Render para a API e Neon para o PostgreSQL.
 
-### API e banco no Railway
+### API e banco
 
-1. Crie um projeto no Railway a partir deste repositório e configure o diretório
-   raiz do serviço como `api`.
-2. Adicione um serviço PostgreSQL ao projeto.
-3. Configure estas variáveis no serviço da API:
-   - `DATABASE_URL`: referência à URL do serviço PostgreSQL, por exemplo
-     `${{Postgres.DATABASE_URL}}` (ajuste `Postgres` se o serviço tiver outro nome).
-   - `JWT_SECRET`: um segredo aleatório e exclusivo para produção.
-   - `WEB_ORIGINS`: origem do frontend, por exemplo
-     `https://seu-site.vercel.app`. Mais de uma origem pode ser separada por
-     vírgulas.
-   - `NODE_ENV`: `production`.
-4. Use `npm run build` como comando de build e `npm run start:prod` como comando
-   de inicialização. O Railway fornece `PORT` automaticamente.
-5. Depois que o banco estiver disponível, abra o terminal do serviço da API e
-   execute `npx prisma db push` para criar as tabelas.
-6. Gere um domínio público para o serviço da API. A rota `GET /public` pode ser
-   usada para verificar se a API está respondendo.
+1. Configure o serviço da API com o diretório raiz `api`.
+2. Crie um banco PostgreSQL no Neon e configure a variável `DATABASE_URL` no
+   Render.
+3. Configure `JWT_SECRET`, `WEB_ORIGINS` (domínio do frontend) e
+   `NODE_ENV=production` no serviço da API.
+4. Configure este comando de build:
+
+   ```sh
+   npm ci --include=dev && npx prisma generate && npx prisma db push && npm run build
+   ```
+
+   Use `npm run start:prod` para iniciar a API; o Render fornece `PORT`.
+5. A rota `GET /public` pode ser usada para verificar se a API está respondendo.
 
 ### Frontend no Vercel
 
-1. Importe este repositório no Vercel e configure `web` como diretório raiz.
+1. Importe este repositório e configure `web` como diretório raiz.
 2. Defina `NEXT_PUBLIC_API_URL` como o domínio público da API, sem barra final.
-3. Faça o deploy e copie o domínio atribuído ao site.
-4. Atualize `WEB_ORIGINS` no Railway com o domínio do site e redeploye a API.
+3. Após o deploy, configure `WEB_ORIGINS` no Render com o domínio atribuído ao
+   frontend e redeploye a API.
 
 Não publique valores reais de `JWT_SECRET` ou credenciais do banco no
 repositório. Configure-os somente nas variáveis de ambiente dos provedores.

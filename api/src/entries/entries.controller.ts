@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -6,6 +7,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -18,6 +20,7 @@ import {
   ApiParam,
   ApiProperty,
   ApiPropertyOptional,
+  ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -28,6 +31,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import type { Prisma } from '@prisma/client';
 import { AuthGuard } from '../auth/auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import {
@@ -114,6 +118,32 @@ const toData = (d: EntryDto) => ({
   published: d.published ?? true,
 });
 
+const PUBLIC_CATEGORIES = {
+  experience: 'EXPERIENCE',
+  project: 'PROJECT',
+  course: 'COURSE',
+} as const;
+
+const ENTRY_SORT_FIELDS = [
+  'title',
+  'org',
+  'startDate',
+  'endDate',
+  'createdAt',
+] as const;
+const SORT_DIRECTIONS = ['asc', 'desc'] as const;
+
+type EntrySortField = (typeof ENTRY_SORT_FIELDS)[number];
+type SortDirection = (typeof SORT_DIRECTIONS)[number];
+
+function isEntrySortField(value: string): value is EntrySortField {
+  return (ENTRY_SORT_FIELDS as readonly string[]).includes(value);
+}
+
+function isSortDirection(value: string): value is SortDirection {
+  return (SORT_DIRECTIONS as readonly string[]).includes(value);
+}
+
 // Rota pública: o site usa para montar a página inicial
 @ApiTags('Público')
 @Controller('public')
@@ -134,10 +164,82 @@ export class PublicController {
       select: { name: true },
     });
     const entries = await this.db.entry.findMany({
-      where: { published: true },
+      where: {
+        published: true,
+        type: { in: ['EXPERIENCE', 'PROJECT', 'COURSE'] },
+      },
       orderBy: [{ startDate: 'desc' }, { createdAt: 'desc' }],
     });
     return { owner: owner?.name ?? null, entries };
+  }
+
+  @Get(':category')
+  @ApiOperation({
+    summary: 'Listar itens publicados de uma categoria',
+    description:
+      'Categorias: experience, project ou course. Ordene com orderby e order.',
+  })
+  @ApiParam({
+    name: 'category',
+    enum: Object.keys(PUBLIC_CATEGORIES),
+    example: 'experience',
+  })
+  @ApiQuery({
+    name: 'orderby',
+    required: false,
+    enum: ENTRY_SORT_FIELDS,
+    description: 'Campo de ordenação. orderBy também é aceito.',
+  })
+  @ApiQuery({
+    name: 'orderBy',
+    required: false,
+    enum: ENTRY_SORT_FIELDS,
+    description: 'Alias de orderby.',
+  })
+  @ApiQuery({
+    name: 'order',
+    required: false,
+    enum: SORT_DIRECTIONS,
+    description: 'Direção: asc ou desc. Padrão: desc.',
+  })
+  @ApiOkResponse({ type: EntryModel, isArray: true })
+  async byCategory(
+    @Param('category') category: string,
+    @Query('orderby') orderby?: string,
+    @Query('order') order?: string,
+    @Query('orderBy') orderBy?: string,
+  ) {
+    const type = Object.entries(PUBLIC_CATEGORIES).find(
+      ([slug]) => slug === category.toLowerCase(),
+    )?.[1];
+    if (!type) {
+      throw new BadRequestException(
+        `Categoria inválida. Use: ${Object.keys(PUBLIC_CATEGORIES).join(', ')}.`,
+      );
+    }
+
+    const field = orderBy ?? orderby ?? 'startDate';
+    if (!isEntrySortField(field)) {
+      throw new BadRequestException(
+        `orderby inválido. Use: ${ENTRY_SORT_FIELDS.join(', ')}.`,
+      );
+    }
+
+    const direction = (order ?? 'desc').toLowerCase();
+    if (!isSortDirection(direction)) {
+      throw new BadRequestException('order deve ser asc ou desc.');
+    }
+
+    const orderByClause: Prisma.EntryOrderByWithRelationInput[] = [
+      { [field]: direction },
+    ];
+    if (field !== 'createdAt') orderByClause.push({ createdAt: 'desc' });
+    orderByClause.push({ id: 'asc' });
+
+    return this.db.entry.findMany({
+      where: { type, published: true },
+      orderBy: orderByClause,
+    });
   }
 }
 

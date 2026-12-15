@@ -5,7 +5,6 @@ const SECOES = [
   ['EXPERIENCE', 'experiencia', 'Experiência'],
   ['PROJECT', 'projetos', 'Projetos'],
   ['COURSE', 'cursos', 'Cursos'],
-  ['OTHER', 'outros', 'Outros'],
 ] as const;
 
 async function getData() {

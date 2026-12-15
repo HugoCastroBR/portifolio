@@ -8,7 +8,6 @@ const TYPES: Record<string, string> = {
   EXPERIENCE: 'Experiência',
   PROJECT: 'Projeto',
   COURSE: 'Curso',
-  OTHER: 'Outro',
 };
 
 export default function AdminPage() {
@@ -84,7 +83,9 @@ export default function AdminPage() {
         </h1>
         <select
           name="type"
-          defaultValue={editing?.type ?? 'EXPERIENCE'}
+          defaultValue={
+            editing && editing.type in TYPES ? editing.type : 'EXPERIENCE'
+          }
           className="input"
         >
           {Object.entries(TYPES).map(([value, label]) => (
@@ -155,7 +156,7 @@ export default function AdminPage() {
           Publicado no portfólio
         </label>
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-rose-300">
             {error}
           </p>
         )}
@@ -202,7 +203,7 @@ export default function AdminPage() {
                 </button>
                 <button
                   onClick={() => void remove(item.id)}
-                  className="cursor-pointer text-red-700 underline"
+                  className="cursor-pointer text-rose-300 underline"
                 >
                   Excluir
                 </button>

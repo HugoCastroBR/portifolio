@@ -2,7 +2,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export const ROLES = ['ADMIN', 'EDITOR', 'USER'];
-export const ENTRY_TYPES = ['EXPERIENCE', 'PROJECT', 'COURSE', 'OTHER'];
+export const ENTRY_TYPES = ['EXPERIENCE', 'PROJECT', 'COURSE'];
 
 export class ErrorModel {
   @ApiProperty({ example: 401 })

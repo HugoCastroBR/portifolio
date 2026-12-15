@@ -17,7 +17,7 @@ model User {
   createdAt DateTime @default(now())
 }
 
-// type: EXPERIENCE, PROJECT, COURSE ou OTHER
+// type: EXPERIENCE, PROJECT ou COURSE
 model Entry {
   id          String   @id @default(cuid())
   type        String
