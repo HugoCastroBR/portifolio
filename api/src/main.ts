@@ -32,7 +32,7 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle('API do Portfólio')
     .setDescription(
-      'Login, cargos e itens do portfólio (experiências, projetos, cursos e outros).',
+      'Login, cargos e itens do portfólio (experiências, projetos e cursos).',
     )
     .setVersion('1.0')
     .addBearerAuth()

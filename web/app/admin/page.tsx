@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '@/components/AuthProvider';
+import ImageUploadField from '@/components/ImageUploadField';
 import { api, type Entry } from '@/lib/api';
 
 const TYPES: Record<string, string> = {
@@ -14,6 +15,7 @@ export default function AdminPage() {
   const { token } = useAuth();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [editing, setEditing] = useState<Entry | null>(null);
+  const [imageUrl, setImageUrl] = useState('');
   const [version, setVersion] = useState(0);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,11 +34,16 @@ export default function AdminPage() {
     void load();
   }, [load]);
 
+  useEffect(() => {
+    setImageUrl(editing?.imageUrl ?? '');
+  }, [editing?.id, editing?.imageUrl, version]);
+
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const body = {
       ...Object.fromEntries(formData),
+      imageUrl: imageUrl || undefined,
       published: formData.get('published') === 'on',
     };
     setBusy(true);
@@ -133,6 +140,13 @@ export default function AdminPage() {
           placeholder="Link (repositório, certificado, site)"
           defaultValue={editing?.url ?? ''}
           className="input"
+        />
+        <input type="hidden" name="imageUrl" value={imageUrl} />
+        <ImageUploadField
+          label="Imagem do projeto"
+          token={token}
+          value={imageUrl}
+          onChange={setImageUrl}
         />
         <input
           name="tags"

@@ -26,6 +26,7 @@ export default function AdminLayout({
     <>
       <nav className="mb-8 flex gap-4 border-b-2 border-ink pb-3 font-semibold">
         <Link href="/admin">Itens</Link>
+        <Link href="/admin/blog">Blog</Link>
         {user.role === 'ADMIN' && (
           <Link href="/admin/users">Usuários e cargos</Link>
         )}

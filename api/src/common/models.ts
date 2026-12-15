@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export const ROLES = ['ADMIN', 'EDITOR', 'USER'];
 export const ENTRY_TYPES = ['EXPERIENCE', 'PROJECT', 'COURSE'];
@@ -66,6 +66,13 @@ export class EntryModel {
 
   @ApiProperty({ type: String, nullable: true, example: 'https://github.com/usuario/projeto' })
     url!: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    example: 'https://res.cloudinary.com/demo/image/upload/projeto.webp',
+  })
+    imageUrl!: string | null;
 
   @ApiProperty({ example: 'React, NestJS, Prisma', description: 'Tecnologias separadas por vírgula' })
     tags!: string;

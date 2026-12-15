@@ -9,6 +9,12 @@ import {
 } from './entries/entries.controller';
 import { PrismaService } from './prisma.service';
 import { UsersController } from './users/users.controller';
+import {
+  BlogAdminController,
+  BlogPublicController,
+} from './blog/blog.controller';
+import { UploadsController } from './uploads/uploads.controller';
+import { UploadsService } from './uploads/uploads.service';
 
 @Module({
   imports: [
@@ -23,7 +29,10 @@ import { UsersController } from './users/users.controller';
     PublicController,
     EntriesController,
     UsersController,
+    BlogPublicController,
+    BlogAdminController,
+    UploadsController,
   ],
-  providers: [PrismaService, AuthService, AuthGuard],
+  providers: [PrismaService, AuthService, AuthGuard, UploadsService],
 })
 export class AppModule {}

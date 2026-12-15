@@ -17,10 +17,41 @@ export type Entry = {
   org: string | null;
   description: string | null;
   url: string | null;
+  imageUrl: string | null;
   tags: string;
   startDate: string | null;
   endDate: string | null;
   published: boolean;
+};
+
+export type BlogPost = {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  content: string;
+  coverImageUrl: string | null;
+  readingMinutes: number;
+  published: boolean;
+  createdAt: string;
+  updatedAt: string;
+  commentCount: number;
+  likeCount: number;
+};
+
+export type BlogComment = {
+  id: string;
+  content: string;
+  createdAt: string;
+  author: { name: string };
+};
+
+export type CloudinarySignature = {
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  signature: string;
+  folder: string;
 };
 
 export class ApiError extends Error {

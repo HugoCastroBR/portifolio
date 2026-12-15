@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import type { Entry } from '@/lib/api';
 
@@ -120,6 +121,16 @@ export default function Secao({
                   <p className="mt-1 max-w-prose whitespace-pre-line">
                     {entry.description}
                   </p>
+                )}
+                {entry.type === 'PROJECT' && entry.imageUrl && (
+                  <Image
+                    src={entry.imageUrl}
+                    alt={entry.title}
+                    width={1200}
+                    height={675}
+                    sizes="(max-width: 768px) 100vw, 768px"
+                    className="mt-4 max-h-[28rem] w-full rounded-xl border border-ink/15 object-cover"
+                  />
                 )}
                 <div className="mt-2 flex flex-wrap gap-2">
                   {categoriasDe(entry).map((categoria) => (

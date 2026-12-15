@@ -14,6 +14,19 @@ Os dados são armazenados em PostgreSQL via Prisma.
 
 Exemplo: `GET /public/project?orderby=title&order=asc`.
 
+## Blog e imagens
+
+- `GET /blog` e `GET /blog/:slug` listam publicações públicas, com curtidas,
+  comentários e tempo estimado de leitura.
+- `POST /blog/:slug/comments` e `PUT`/`DELETE /blog/:slug/like` exigem uma conta
+  autenticada.
+- `GET`, `POST`, `PUT /:id` e `DELETE /:id` em `/admin/blog` são reservados a
+  ADMIN e EDITOR.
+- `PATCH /users/:id` permite que somente ADMIN edite nome, e-mail, cargo e,
+  opcionalmente, senha. O administrador não pode alterar o próprio cargo.
+- Imagens de projetos e do blog são enviadas diretamente ao Cloudinary; a API
+  assina os uploads sem expor o segredo.
+
 ## Publicação
 
 O deploy usa Vercel para o frontend, Render para a API e Neon para o PostgreSQL.
@@ -25,14 +38,18 @@ O deploy usa Vercel para o frontend, Render para a API e Neon para o PostgreSQL.
    Render.
 3. Configure `JWT_SECRET`, `WEB_ORIGINS` (domínio do frontend) e
    `NODE_ENV=production` no serviço da API.
-4. Configure este comando de build:
+4. Configure `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` e
+   `CLOUDINARY_API_SECRET` no serviço da API para habilitar uploads de imagens.
+   O Cloudinary oferece um plano gratuito com limites de uso; não é necessário
+   habilitar cobrança para usar os recursos dentro desses limites.
+5. Configure este comando de build:
 
    ```sh
    npm ci --include=dev && npx prisma generate && npx prisma db push && npm run build
    ```
 
    Use `npm run start:prod` para iniciar a API; o Render fornece `PORT`.
-5. A rota `GET /public` pode ser usada para verificar se a API está respondendo.
+6. A rota `GET /public` pode ser usada para verificar se a API está respondendo.
 
 ### Frontend no Vercel
 
@@ -43,6 +60,8 @@ O deploy usa Vercel para o frontend, Render para a API e Neon para o PostgreSQL.
 
 Não publique valores reais de `JWT_SECRET` ou credenciais do banco no
 repositório. Configure-os somente nas variáveis de ambiente dos provedores.
+Mantenha também `CLOUDINARY_API_SECRET` somente nas variáveis de ambiente da
+API.
 
 ## Desenvolvimento local
 

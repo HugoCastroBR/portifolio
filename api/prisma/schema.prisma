@@ -9,12 +9,14 @@ datasource db {
 
 // role: ADMIN, EDITOR ou USER
 model User {
-  id        String   @id @default(cuid())
+  id        String        @id @default(cuid())
   name      String
-  email     String   @unique
+  email     String        @unique
   password  String
-  role      String   @default("USER")
-  createdAt DateTime @default(now())
+  role      String        @default("USER")
+  createdAt DateTime      @default(now())
+  comments  BlogComment[]
+  blogLikes BlogLike[]
 }
 
 // type: EXPERIENCE, PROJECT ou COURSE
@@ -25,9 +27,48 @@ model Entry {
   org         String?
   description String?
   url         String?
+  imageUrl    String?
   tags        String   @default("")
   startDate   String?
   endDate     String?
   published   Boolean  @default(true)
   createdAt   DateTime @default(now())
+}
+
+model BlogPost {
+  id             String        @id @default(cuid())
+  title          String
+  slug           String        @unique
+  excerpt        String?
+  content        String        @db.Text
+  coverImageUrl  String?
+  readingMinutes Int           @default(1)
+  published      Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  comments       BlogComment[]
+  likes          BlogLike[]
+}
+
+model BlogComment {
+  id        String   @id @default(cuid())
+  content   String   @db.VarChar(1200)
+  postId    String
+  authorId  String
+  createdAt DateTime @default(now())
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([postId, createdAt])
+}
+
+model BlogLike {
+  id        String   @id @default(cuid())
+  postId    String
+  userId    String
+  createdAt DateTime @default(now())
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
 }

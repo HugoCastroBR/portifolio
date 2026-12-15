@@ -38,7 +38,74 @@ body {
     color: rgb(231 237 248 / 45%);
   }
 
+  .input option {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
   .btn {
     @apply cursor-pointer rounded-md bg-cobalt px-4 py-2 font-semibold text-paper transition-colors hover:bg-cobalt-hover disabled:cursor-not-allowed disabled:opacity-60;
   }
+  .rich-editor .tiptap,
+  .blog-content {
+    @apply leading-8 text-ink/90;
+  }
+
+  .rich-editor .tiptap > * + *,
+  .blog-content > * + * {
+    margin-top: 1rem;
+  }
+
+  .rich-editor .tiptap h1,
+  .blog-content h1 {
+    @apply text-3xl font-bold text-ink;
+  }
+
+  .rich-editor .tiptap h2,
+  .blog-content h2 {
+    @apply text-2xl font-bold text-ink;
+  }
+
+  .rich-editor .tiptap h3,
+  .blog-content h3 {
+    @apply text-xl font-bold text-ink;
+  }
+
+  .rich-editor .tiptap ul,
+  .rich-editor .tiptap ol,
+  .blog-content ul,
+  .blog-content ol {
+    @apply pl-6;
+  }
+
+  .rich-editor .tiptap ul,
+  .blog-content ul {
+    list-style: disc;
+  }
+
+  .rich-editor .tiptap ol,
+  .blog-content ol {
+    list-style: decimal;
+  }
+
+  .rich-editor .tiptap blockquote,
+  .blog-content blockquote {
+    @apply border-l-2 border-cobalt/60 pl-4 italic text-ink/70;
+  }
+
+  .rich-editor .tiptap a,
+  .blog-content a {
+    @apply text-cobalt underline underline-offset-4;
+  }
+
+  .rich-editor .tiptap img,
+  .blog-content img {
+    @apply my-6 h-auto max-h-[42rem] w-full rounded-xl border border-ink/10 object-contain;
+  }
+
+  .rich-editor .tiptap pre,
+  .blog-content pre {
+    @apply overflow-x-auto rounded-lg bg-surface p-4 text-sm;
+  }
+
 }

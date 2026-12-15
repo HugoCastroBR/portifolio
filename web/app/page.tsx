@@ -68,8 +68,10 @@ export default async function Home() {
         Experiências, projetos e cursos reunidos em um só lugar. Escolha por
         onde começar.
       </p>
-      <div className="mt-6">
-        <Cena3D botoes={BOTOES} />
+      <div className="relative left-1/2 mt-6 w-screen -translate-x-1/2">
+        <div className="mx-auto max-w-[1500px] px-4 sm:px-8">
+          <Cena3D botoes={BOTOES} />
+        </div>
       </div>
     </>
   );

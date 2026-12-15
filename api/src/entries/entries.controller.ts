@@ -30,6 +30,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  IsUrl,
 } from 'class-validator';
 import type { Prisma } from '@prisma/client';
 import { AuthGuard } from '../auth/auth.guard';
@@ -75,6 +76,13 @@ export class EntryDto {
   url?: string;
 
   @ApiPropertyOptional({
+    example: 'https://res.cloudinary.com/demo/image/upload/projeto.webp',
+  })
+  @IsOptional()
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  imageUrl?: string;
+
+  @ApiPropertyOptional({
     example: 'React, NestJS, Prisma',
     description: 'Tecnologias separadas por vírgula',
   })
@@ -112,6 +120,7 @@ const toData = (d: EntryDto) => ({
   org: d.org || null,
   description: d.description || null,
   url: d.url || null,
+  imageUrl: d.imageUrl || null,
   tags: d.tags ?? '',
   startDate: d.startDate || null,
   endDate: d.endDate || null,
