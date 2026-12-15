@@ -2,22 +2,43 @@
 
 @theme {
   --font-sans: var(--font-bricolage), system-ui, sans-serif;
-  --color-ink: #14213d;
-  --color-paper: #f3f5f9;
-  --color-cobalt: #2f4bff;
+  --color-ink: #e7edf8;
+  --color-paper: #090c16;
+  --color-cobalt: #91aaff;
+  --color-cobalt-hover: #b6c5ff;
+  --color-surface: #101727;
+}
+
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--color-paper);
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 14% 0%, rgb(63 75 144 / 12%), transparent 48%),
+    radial-gradient(ellipse at 100% 8%, rgb(20 100 96 / 9%), transparent 40%),
+    linear-gradient(112deg, #12182c 0%, #0b111b 48%, #071319 100%),
+    var(--color-paper);
+  background-attachment: fixed;
+  color: var(--color-ink);
+}
+
+::selection {
+  background: rgb(145 170 255 / 35%);
   color: var(--color-ink);
 }
 
 @layer components {
   .input {
-    @apply w-full rounded-md border border-ink/25 bg-white px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-cobalt;
+    @apply w-full rounded-md border border-ink/20 bg-surface px-3 py-2 text-ink outline-none focus-visible:ring-2 focus-visible:ring-cobalt;
+  }
+
+  .input::placeholder {
+    color: rgb(231 237 248 / 45%);
   }
 
   .btn {
-    @apply cursor-pointer rounded-md bg-cobalt px-4 py-2 font-semibold text-white hover:bg-ink disabled:cursor-not-allowed disabled:opacity-60;
+    @apply cursor-pointer rounded-md bg-cobalt px-4 py-2 font-semibold text-paper transition-colors hover:bg-cobalt-hover disabled:cursor-not-allowed disabled:opacity-60;
   }
 }

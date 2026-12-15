@@ -57,7 +57,7 @@ export default function AuthForm({
         className="input"
       />
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-rose-300">
           {error}
         </p>
       )}

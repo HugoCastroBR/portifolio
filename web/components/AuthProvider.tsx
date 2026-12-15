@@ -76,7 +76,7 @@ export default function AuthProvider({
   return (
     <AuthContext.Provider value={{ user, token, loading, signIn, signOut }}>
       {restoreError && (
-        <p role="alert" className="mx-auto max-w-4xl px-6 text-sm text-red-700">
+        <p role="alert" className="mx-auto max-w-4xl px-6 text-sm text-rose-300">
           Não foi possível restaurar a sessão: {restoreError}
         </p>
       )}
