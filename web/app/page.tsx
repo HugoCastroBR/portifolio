@@ -3,36 +3,36 @@ import { API } from '@/lib/api';
 
 const BOTOES: Botao[] = [
   {
-    href: '/portfolio#experiencia',
+    href: '/portfolio/experiencia',
     n: '01',
     titulo: 'Experiência',
     sub: 'Onde já trabalhei',
-    cor: '#2f4bff',
-    texto: '#ffffff',
+    cor: '#263567',
+    texto: '#edf2ff',
   },
   {
-    href: '/portfolio#projetos',
+    href: '/portfolio/projetos',
     n: '02',
     titulo: 'Projetos',
     sub: 'O que já construí',
-    cor: '#ffb703',
-    texto: '#14213d',
+    cor: '#4f3518',
+    texto: '#ffe2a8',
   },
   {
-    href: '/portfolio#cursos',
+    href: '/portfolio/cursos',
     n: '03',
     titulo: 'Cursos',
     sub: 'O que estudei',
-    cor: '#5eead4',
-    texto: '#14213d',
+    cor: '#164a45',
+    texto: '#c0fff3',
   },
   {
     href: '/admin',
     n: '04',
     titulo: 'Painel',
     sub: 'Gerenciar o conteúdo',
-    cor: '#14213d',
-    texto: '#ffffff',
+    cor: '#263348',
+    texto: '#e7edf8',
   },
 ];
 
@@ -53,7 +53,7 @@ export default async function Home() {
   return (
     <>
       {apiError && (
-        <p role="alert" className="mt-4 text-sm text-red-700">
+        <p role="alert" className="mt-4 text-sm text-rose-300">
           Não consegui carregar os dados do portfólio. Confira se a API está
           rodando em {API}.
         </p>
